@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[ Portal de Mejora Continua ] - BBVA Seguro de Auto</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bbva: {
+                            navy: '#072146',
+                            blue: '#004481',
+                            lightBlue: '#1464A5',
+                            accent: '#48C0E0',
+                            grayBg: '#F4F4F4',
+                            grayBorder: '#E9E9E9',
+                            success: '#2DCCCD'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F4F4F4; }
+        ::-webkit-scrollbar-thumb { background: #004481; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #072146; }
+    </style>
+</head>
+<body class="bg-bbva-grayBg font-sans text-slate-800 flex flex-col min-h-screen relative">
+
+    <!-- CABECERA PRINCIPAL (NAVBAR) -->
+    <header class="bg-bbva-navy text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-baseline space-x-1">
+                        <span class="text-3xl font-extrabold tracking-tighter text-white">BBVA</span>
+                        <span class="w-2.5 h-2.5 bg-bbva-accent inline-block"></span>
+                    </div>
+                    <div class="hidden md:block h-8 w-[1px] bg-bbva-lightBlue"></div>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs uppercase tracking-widest text-bbva-accent font-bold">[ Portal de Mejora Continua ]</span>
+                            <span id="cloud-status-badge" class="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-400/30">
+                                <i class="fa-solid fa-cloud text-[9px]"></i> Sincronizado
+                            </span>
+                        </div>
+                        <span class="text-base font-semibold leading-tight">Seguro de Auto BBVA</span>
+                    </div>
+                </div>
+                
+                <!-- Buscador rápido en Header -->
+                <div class="hidden lg:flex items-center relative w-64">
+                    <input type="text" id="global-search" oninput="filtrarContenidoGeneral(this.value)" placeholder="Buscar técnica, guión o frase..." class="w-full bg-white/10 text-white placeholder-slate-300 pl-9 pr-8 py-1.5 rounded-md border border-white/20 focus:outline-none focus:ring-2 focus:ring-bbva-accent focus:bg-white focus:text-bbva-navy transition-all text-xs">
+                    <span class="absolute left-3 text-slate-300 pointer-events-none"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+                    <button id="clear-search" onclick="limpiarBuscador()" class="absolute right-3 text-slate-300 hover:text-white hidden"><i class="fa-solid fa-xmark text-xs"></i></button>
+                </div>
+
+                <!-- Enlaces Rápidos y Botón Admin -->
+                <nav class="hidden xl:flex items-center space-x-1 text-xs">
+                    <a href="#confirmacion" class="px-2.5 py-2 rounded-md font-medium hover:bg-bbva-blue transition-colors">1. Confirmación</a>
+                    <a href="#transiciones" class="px-2.5 py-2 rounded-md font-medium hover:bg-bbva-blue transition-colors">2. Transiciones</a>
+                    <a href="#oferta-cierres" class="px-2.5 py-2 rounded-md font-medium hover:bg-bbva-blue transition-colors">3. Oferta + Cierres</a>
+                    <a href="#objeciones" class="px-2.5 py-2 rounded-md font-medium hover:bg-bbva-blue transition-colors">4. Objeciones</a>
+                    <a href="#seguimiento" class="px-2.5 py-2 rounded-md font-medium hover:bg-bbva-blue transition-colors">5. Seguimiento</a>
+                    <a href="#simulador" class="px-2.5 py-2 rounded-md font-bold text-bbva-accent hover:text-white transition-colors">Simulador</a>
+                    <button onclick="abrirModalAdmin()" class="ml-2 px-3 py-1.5 rounded-md font-bold bg-bbva-accent text-bbva-navy hover:bg-white transition-all flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-gear text-xs"></i> Modo Admin
+                    </button>
+                </nav>
+
+                <div class="xl:hidden flex items-center space-x-2">
+                    <button onclick="abrirModalAdmin()" class="px-2.5 py-1 rounded bg-bbva-accent text-bbva-navy text-xs font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-gear"></i> Admin
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="text-slate-200 hover:text-white p-2">
+                        <i class="fa-solid fa-bars text-2xl" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil -->
+        <div class="hidden xl:hidden bg-bbva-blue border-t border-bbva-navy py-3 px-4 space-y-2 text-sm" id="mobile-menu">
+            <a href="#confirmacion" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-bbva-navy text-white">1. Confirmación de Solución</a>
+            <a href="#transiciones" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-bbva-navy text-white">2. Frases de Transición</a>
+            <a href="#oferta-cierres" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-bbva-navy text-white">3. Oferta + Cierre de Ventas</a>
+            <a href="#objeciones" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-bbva-navy text-white">4. Manejo de Objeciones</a>
+            <a href="#seguimiento" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md hover:bg-bbva-navy text-white">5. Contratación / Seguimiento</a>
+            <a href="#simulador" onclick="toggleMobileMenu()" class="block px-3 py-2 text-center rounded-md font-bold bg-bbva-accent text-bbva-navy">Simulador de Práctica</a>
+        </div>
+    </header>
+
+    <!-- HERO / BANNER PRINCIPAL -->
+    <section class="bg-gradient-to-r from-bbva-navy to-bbva-blue text-white py-10 px-4 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between relative z-10 gap-6">
+            <div class="max-w-2xl">
+                <span class="inline-block bg-bbva-accent/20 text-bbva-accent px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">[ Portal de Mejora Continua ] Seguro de Auto</span>
+                <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight">Guía de Excelencia Comercial: Seguro de Auto BBVA</h1>
+                <p class="text-slate-300 mt-2 text-sm md:text-base leading-relaxed">Protocolo paso a paso desde la solución del servicio, enlace natural, oferta con promesa de valor rompedora, manejo de objeciones y cierre efectivo.</p>
+            </div>
+            
+            <!-- Tarjeta Promesa de Valor Principal -->
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-2xl shadow-xl w-full md:w-80">
+                <span class="text-[10px] uppercase tracking-wider text-bbva-accent font-bold mb-3 block"><i class="fa-solid fa-shield-halved mr-1"></i> Promesa de Valor BBVA Auto</span>
+                <div class="space-y-2 text-xs">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                        <span class="text-slate-300">Ajustador en sitio:</span>
+                        <span class="font-bold text-white bg-bbva-accent/30 px-2 py-0.5 rounded">30 Minutos</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                        <span class="text-slate-300">Compensación retraso:</span>
+                        <span class="font-bold text-white text-right">50% desc. deducible*</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-300">Facilidades:</span>
+                        <span class="font-bold text-bbva-accent">Hasta 12 MSI</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Alerta de Búsqueda -->
+        <div id="search-alert" class="hidden bg-blue-50 border-l-4 border-bbva-blue p-4 rounded-r-lg shadow-sm">
+            <div class="flex items-center justify-between text-xs">
+                <p class="text-bbva-blue font-semibold"><i class="fa-solid fa-filter mr-2"></i>Filtrando por término: <span id="search-term-text" class="font-bold"></span></p>
+                <button onclick="limpiarBuscador()" class="text-bbva-navy underline font-bold">Mostrar todo</button>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 1: CONFIRMACIÓN DE SOLUCIÓN A LA PETICIÓN DEL CLIENTE -->
+        <section id="confirmacion" class="scroll-mt-24">
+            <div class="border-b border-bbva-grayBorder pb-4 mb-6 flex items-center space-x-3">
+                <div class="w-10 h-10 bg-bbva-navy text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-md">1</div>
+                <div>
+                    <h2 class="text-xl font-bold text-bbva-navy">Confirmación de Solución a la Petición del Cliente</h2>
+                    <p class="text-xs text-slate-500">Asegura la satisfacción plena del cliente antes de iniciar cualquier conversación comercial.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-white p-5 rounded-2xl border border-bbva-grayBorder shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <span class="bg-teal-50 text-teal-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-2 inline-block">Confirmación Directa</span>
+                        <p class="text-xs md:text-sm font-semibold text-slate-700 italic leading-relaxed mb-4">"Señor/a [Nombre], le confirmo que la solicitud de su trámite ha quedado totalmente resuelta y aplicada correctamente en el sistema. ¿Tiene alguna duda adicional sobre esta gestión?"</p>
+                    </div>
+                    <button onclick="copiarAlPortapapeles(this, 'Señor/a [Nombre], le confirmo que la solicitud de su trámite ha quedado totalmente resuelta y aplicada correctamente en el sistema. ¿Tiene alguna duda adicional sobre esta gestión?')" class="w-full text-xs bg-slate-100 hover:bg-bbva-blue hover:text-white text-slate-600 font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Copiar Guión
+                    </button>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-bbva-grayBorder shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <span class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-2 inline-block">Confirmación de Aclaración</span>
+                        <p class="text-xs md:text-sm font-semibold text-slate-700 italic leading-relaxed mb-4">"Con mucho gusto le reitero que la aclaración de su cuenta ha quedado registrada con el folio correspondiente y su saldo se encuentra en perfecto orden. ¿Todo ha quedado claro para usted?"</p>
+                    </div>
+                    <button onclick="copiarAlPortapapeles(this, 'Con mucho gusto le reitero que la aclaración de su cuenta ha quedado registrada con el folio correspondiente y su saldo se encuentra en perfecto orden. ¿Todo ha quedado claro para usted?')" class="w-full text-xs bg-slate-100 hover:bg-bbva-blue hover:text-white text-slate-600 font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Copiar Guión
+                    </button>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-bbva-grayBorder shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-2 inline-block">Confirmación Digital</span>
+                        <p class="text-xs md:text-sm font-semibold text-slate-700 italic leading-relaxed mb-4">"Listo, hemos finalizado la configuración solicitada en su App BBVA de forma exitosa. Su aplicación está 100% activa y segura. ¿Hay alguna otra consulta en la que pueda apoyarle?"</p>
+                    </div>
+                    <button onclick="copiarAlPortapapeles(this, 'Listo, hemos finalizado la configuración solicitada en su App BBVA de forma exitosa. Su aplicación está 100% activa y segura. ¿Hay alguna otra consulta en la que pueda apoyarle?')" class="w-full text-xs bg-slate-100 hover:bg-bbva-blue hover:text-white text-slate-600 font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Copiar Guión
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: FRASES DE TRANSICIÓN -->
+        <section id="transiciones" class="scroll-mt-24">
+            <div class="border-b border-bbva-grayBorder pb-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-bbva-navy text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-md">2</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-bbva-navy">Frases de Transición (Sin Mención de Costos)</h2>
+                        <p class="text-xs text-slate-500">Conecta la atención recibida hacia la protección de su automóvil según el motivo de llamada.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grilla de Casos de Transición -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="contenedor-transiciones">
+                <!-- Se inyectan dinámicamente -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: OFERTA + CIERRE DE VENTAS -->
+        <section id="oferta-cierres" class="scroll-mt-24">
+            <div class="border-b border-bbva-grayBorder pb-4 mb-6 flex items-center space-x-3">
+                <div class="w-10 h-10 bg-bbva-navy text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-md">3</div>
+                <div>
+                    <h2 class="text-xl font-bold text-bbva-navy">Oferta + Cierre de Ventas de Seguro de Auto</h2>
+                    <p class="text-xs text-slate-500">Ofertas de valor con beneficios rompedores y 3 técnicas de cierre especializadas.</p>
+                </div>
+            </div>
+
+            <!-- TAB 1: OFERTAS DE VALOR ROMPEDORAS -->
+            <div class="mb-10 bg-white p-6 rounded-2xl border border-bbva-grayBorder shadow-sm">
+                <h3 class="text-base font-bold text-bbva-navy mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-bbva-accent"></i> Ofertas de Valor Rompedoras
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="contenedor-ofertas-rompedoras">
+                    <!-- Inyectado dinámicamente -->
+                </div>
+            </div>
+
+            <!-- TAB 2: TÉCNICAS DE CIERRE SELECCIONADAS -->
+            <div class="bg-white p-6 rounded-2xl border border-bbva-grayBorder shadow-sm">
+                <h3 class="text-base font-bold text-bbva-navy mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-signature text-bbva-accent"></i> 3 Técnicas de Cierre Especializadas
+                </h3>
+
+                <!-- Selectores de Técnica -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+                    <button onclick="cambiarTecnicaCierre('cierre-directo')" id="tab-cierre-directo" class="p-3.5 rounded-xl border text-left font-bold text-xs flex items-center justify-between transition-all bg-bbva-blue text-white border-bbva-blue shadow-sm">
+                        <span>1. Cierre Directo / Presuntivo</span>
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                    <button onclick="cambiarTecnicaCierre('cierre-alternativa')" id="tab-cierre-alternativa" class="p-3.5 rounded-xl border text-left font-bold text-xs text-slate-700 bg-white border-bbva-grayBorder hover:bg-slate-50 flex items-center justify-between transition-all">
+                        <span>2. Doble Alternativa</span>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                    </button>
+                    <button onclick="cambiarTecnicaCierre('cierre-amarrar')" id="tab-cierre-amarrar" class="p-3.5 rounded-xl border text-left font-bold text-xs text-slate-700 bg-white border-bbva-grayBorder hover:bg-slate-50 flex items-center justify-between transition-all">
+                        <span>3. Cierre por Amarre</span>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                    </button>
+                </div>
+
+                <!-- Detalle de la Técnica Activa -->
+                <div id="detalle-tecnica-contenedor" class="space-y-4">
+                    <!-- Inyectado por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: MANEJO DE OBJECIONES -->
+        <section id="objeciones" class="scroll-mt-24">
+            <div class="border-b border-bbva-grayBorder pb-4 mb-6 flex items-center space-x-3">
+                <div class="w-10 h-10 bg-bbva-navy text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-md">4</div>
+                <div>
+                    <h2 class="text-xl font-bold text-bbva-navy">Manejo de Objeciones - Seguro de Auto</h2>
+                    <p class="text-xs text-slate-500">Respuestas estructuradas bajo el modelo Empatía -> Valor BBVA -> Cierre.</p>
+                </div>
+            </div>
+
+            <div class="space-y-5" id="contenedor-objeciones">
+                <!-- Inyectado dinámicamente -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: CONTRATACIÓN O LLAMADA DE SEGUIMIENTO -->
+        <section id="seguimiento" class="scroll-mt-24">
+            <div class="border-b border-bbva-grayBorder pb-4 mb-6 flex items-center space-x-3">
+                <div class="w-10 h-10 bg-bbva-navy text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-md">5</div>
+                <div>
+                    <h2 class="text-xl font-bold text-bbva-navy">Contratación o Llamada de Seguimiento</h2>
+                    <p class="text-xs text-slate-500">Pasos clave para la emisión inmediata o el agendado efectivo de re-contacto.</p>
+                </div>
+            </div>
+
+            <!-- 5 Pilares de Agendado -->
+            <div class="bg-white p-6 rounded-2xl border border-bbva-grayBorder shadow-sm mb-6">
+                <h3 class="text-sm font-bold text-bbva-navy uppercase tracking-wider mb-4">5 Puntos Clave para Agendar Seguimiento</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="w-6 h-6 rounded-full bg-bbva-blue text-white font-bold flex items-center justify-center mb-2">1</span>
+                        <h4 class="font-bold text-bbva-navy mb-1">Motivo Concreto</h4>
+                        <p class="text-slate-600 text-[11px]">Establece la razón exacta de la siguiente llamada sin vaguedades.</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="w-6 h-6 rounded-full bg-bbva-blue text-white font-bold flex items-center justify-center mb-2">2</span>
+                        <h4 class="font-bold text-bbva-navy mb-1">Doble Alternativa</h4>
+                        <p class="text-slate-600 text-[11px]">Ofrece dos opciones cerradas de día y horario para acordar el enlace.</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="w-6 h-6 rounded-full bg-bbva-blue text-white font-bold flex items-center justify-center mb-2">3</span>
+                        <h4 class="font-bold text-bbva-navy mb-1">Validación de Datos</h4>
+                        <p class="text-slate-600 text-[11px]">Confirma teléfono directo de contacto y correo para envío previo de la cotización.</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="w-6 h-6 rounded-full bg-bbva-blue text-white font-bold flex items-center justify-center mb-2">4</span>
+                        <h4 class="font-bold text-bbva-navy mb-1">Sentido Compromiso</h4>
+                        <p class="text-slate-600 text-[11px]">Enfatiza que mantendrás la reserva de beneficios personalizada.</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="w-6 h-6 rounded-full bg-bbva-blue text-white font-bold flex items-center justify-center mb-2">5</span>
+                        <h4 class="font-bold text-bbva-navy mb-1">Puntualidad</h4>
+                        <p class="text-slate-600 text-[11px]">Realiza la llamada al minuto exacto pactado demostrando profesionalismo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guiones de Cierre Operativo -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-white p-5 rounded-2xl border border-bbva-grayBorder shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="bg-teal-50 text-teal-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-2 inline-block">Emisión Directa</span>
+                        <p class="text-xs font-semibold text-slate-700 italic leading-relaxed mb-4">"Excelente [Nombre], procedemos con la emisión. Le llegará su póliza digital al correo registrado. ¿Prefiere el cargo mensual o diferido a 12 MSI?"</p>
+                    </div>
+                    <button onclick="copiarAlPortapapeles(this, 'Excelente [Nombre], procedemos con la emisión. Le llegará su póliza digital al correo registrado. ¿Prefiere el cargo mensual o diferido a 12 MSI?')" class="w-full text-xs bg-slate-100 hover:bg-bbva-blue hover:text-white text-slate-600 font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Copiar Guión
+                    </button>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-bbva-grayBorder shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-2 inline-block">Agendado de Seguimiento</span>
+                        <p class="text-xs font-semibold text-slate-700 italic leading-relaxed mb-4">"Comprendo que lo revisará. Para confirmar que recibió la propuesta por correo, ¿le marco mañana a las 10:00 am o prefiere por la tarde a las 4:00 pm?"</p>
+                    </div>
+                    <button onclick="copiarAlPortapapeles(this, 'Comprendo que lo revisará. Para confirmar que recibió la propuesta por correo, ¿le marco mañana a las 10:00 am o prefiere por la tarde a las 4:00 pm?')" class="w-full text-xs bg-slate-100 hover:bg-bbva-blue hover:text-white text-slate-600 font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Copiar Guión
+                    </button>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-bbva-grayBorder shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-2 inline-block">Apertura Llamada Re-contacto</span>
+                        <p class="text-xs font-semibold text-slate-700 italic leading-relaxed mb-4">"Buenas tardes [Nombre], le saluda [Asesor] de BBVA como acordamos el día de ayer. Le llamo para validar si pudo revisar la propuesta de su Seguro de Auto."</p>
+                    </div>
+                    <button onclick="copiarAlPortapapeles(this, 'Buenas tardes [Nombre], le saluda [Asesor] de BBVA como acordamos el día de ayer. Le llamo para validar si pudo revisar la propuesta de su Seguro de Auto.')" class="w-full text-xs bg-slate-100 hover:bg-bbva-blue hover:text-white text-slate-600 font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Copiar Guión
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6: SIMULADOR DE PRÁCTICA -->
+        <section id="simulador" class="scroll-mt-24">
+            <div class="bg-gradient-to-r from-bbva-navy via-[#004481] to-bbva-navy rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="max-w-3xl mx-auto relative z-10">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <span class="w-10 h-10 bg-bbva-accent text-bbva-navy rounded-xl flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-gamepad"></i></span>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-bbva-accent">Entrenamiento Práctico</span>
+                            <h2 class="text-xl md:text-2xl font-bold">Simulador de Objeciones BBVA Auto</h2>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 shadow-2xl" id="simulador-card">
+                        <!-- Estructura del quiz inyectada por JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL ADMINISTRADOR / CMS DE CONTENIDOS -->
+    <div id="modal-admin" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-bbva-grayBorder">
+            <div class="bg-bbva-navy text-white px-6 py-4 flex items-center justify-between border-b border-bbva-lightBlue">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-pen-to-square text-bbva-accent"></i>
+                    <h3 class="font-bold text-sm md:text-base">Gestor de Contenidos BBVA (Edición en Vivo)</h3>
+                </div>
+                <button onclick="cerrarModalAdmin()" class="text-slate-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 text-xs flex-grow">
+                <p class="text-slate-500 bg-blue-50 p-3 rounded-lg border border-blue-100">
+                    <i class="fa-solid fa-circle-info text-bbva-blue mr-1"></i> Los cambios que agregues o edites aquí se **guardarán en la nube** y se actualizarán automáticamente para **todos los banqueros** que abran la liga.
+                </p>
+
+                <!-- Pestañas de Edición -->
+                <div class="flex border-b border-slate-200 gap-2">
+                    <button onclick="cambiarTabAdmin('admin-transicion')" id="tab-btn-admin-transicion" class="px-3 py-2 font-bold border-b-2 border-bbva-blue text-bbva-blue">Transiciones</button>
+                    <button onclick="cambiarTabAdmin('admin-oferta')" id="tab-btn-admin-oferta" class="px-3 py-2 font-bold text-slate-500 hover:text-bbva-blue">Ofertas</button>
+                    <button onclick="cambiarTabAdmin('admin-objecion')" id="tab-btn-admin-objecion" class="px-3 py-2 font-bold text-slate-500 hover:text-bbva-blue">Objeciones</button>
+                    <button onclick="cambiarTabAdmin('admin-simulador')" id="tab-btn-admin-simulador" class="px-3 py-2 font-bold text-slate-500 hover:text-bbva-blue">Simulador</button>
+                </div>
+
+                <!-- Formularios -->
+                <div id="form-admin-transicion" class="space-y-3">
+                    <h4 class="font-bold text-slate-800">Agregar Nueva Frase de Transición</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" id="add-trans-caso" placeholder="Ej: Solicitud de Chequera" class="p-2 border rounded-lg w-full focus:ring-1 focus:ring-bbva-blue">
+                        <input type="text" id="add-trans-icono" placeholder="Icono FontAwesome (ej: fa-book)" class="p-2 border rounded-lg w-full focus:ring-1 focus:ring-bbva-blue">
+                    </div>
+                    <textarea id="add-trans-guion" rows="3" placeholder="Redacta el guión de transición..." class="p-2 border rounded-lg w-full focus:ring-1 focus:ring-bbva-blue"></textarea>
+                    <button onclick="guardarNuevaTransicion()" class="bg-bbva-blue text-white font-bold px-4 py-2 rounded-lg hover:bg-bbva-navy transition-all">Guardar Transición</button>
+                </div>
+
+                <div id="form-admin-oferta" class="space-y-3 hidden">
+                    <h4 class="font-bold text-slate-800">Agregar Nueva Oferta o Beneficio Rompedor</h4>
+                    <textarea id="add-oferta-texto" rows="3" placeholder="Ej: 11. Cobertura de Cero Deducible en Cristalería..." class="p-2 border rounded-lg w-full focus:ring-1 focus:ring-bbva-blue"></textarea>
+                    <button onclick="guardarNuevaOferta()" class="bg-bbva-blue text-white font-bold px-4 py-2 rounded-lg hover:bg-bbva-navy transition-all">Guardar Oferta</button>
+                </div>
+
+                <div id="form-admin-objecion" class="space-y-3 hidden">
+                    <h4 class="font-bold text-slate-800">Agregar Nuevo Manejo de Objeción</h4>
+                    <input type="text" id="add-obj-objecion" placeholder="Objeción del cliente (Ej: 'Mi auto es muy viejo')" class="p-2 border rounded-lg w-full focus:ring-1 focus:ring-bbva-blue">
+                    <input type="text" id="add-obj-empatia" placeholder="1. Frase de Empatía" class="p-2 border rounded-lg w-full focus:ring-1 focus:ring-bbva-blue">
+                    <textarea id="add-obj-valor" rows="2" placeholder="2. Valor BBVA" class="p-2 border rounded-lg w-full focus:ring-1 focus:ring-bbva-blue"></textarea>
+                    <input type="text" id="add-obj-cierre" placeholder="3. Pregunta de Cierre" class="p-2 border rounded-lg w-full focus:ring-1 focus:ring-bbva-blue">
+                    <button onclick="guardarNuevaObjecion()" class="bg-bbva-blue text-white font-bold px-4 py-2 rounded-lg hover:bg-bbva-navy transition-all">Guardar Objeción</button>
+                </div>
+
+                <div id="form-admin-simulador" class="space-y-3 hidden">
+                    <h4 class="font-bold text-slate-800">Agregar Pregunta al Simulador</h4>
+                    <input type="text" id="add-sim-escenario" placeholder="Escenario planteado por el cliente" class="p-2 border rounded-lg w-full">
+                    <input type="text" id="add-sim-optA" placeholder="Opción A (Correcta)" class="p-2 border border-emerald-300 bg-emerald-50 rounded-lg w-full">
+                    <input type="text" id="add-sim-fbA" placeholder="Feedback Opción A" class="p-2 border rounded-lg w-full">
+                    <input type="text" id="add-sim-optB" placeholder="Opción B (Incorrecta)" class="p-2 border rounded-lg w-full">
+                    <input type="text" id="add-sim-fbB" placeholder="Feedback Opción B" class="p-2 border rounded-lg w-full">
+                    <button onclick="guardarNuevoSimulador()" class="bg-bbva-blue text-white font-bold px-4 py-2 rounded-lg hover:bg-bbva-navy transition-all">Guardar Pregunta</button>
+                </div>
+            </div>
+
+            <div class="bg-slate-100 p-4 border-t border-slate-200 flex justify-between items-center text-xs">
+                <button onclick="restablecerDatosPredeterminados()" class="text-rose-600 hover:underline font-bold"><i class="fa-solid fa-rotate-left mr-1"></i> Restablecer Predeterminados BBVA</button>
+                <button onclick="cerrarModalAdmin()" class="bg-slate-300 hover:bg-slate-400 font-bold px-4 py-2 rounded-lg text-slate-800">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-bbva-navy text-slate-400 py-8 border-t border-bbva-lightBlue/30 text-xs">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="text-white font-bold">BBVA México - Dirección de Mejora Continua Comercial</p>
+            <p>© 2026 Operación Comercial Seguro de Auto. Sincronización en la nube activa.</p>
+        </div>
+    </footer>
+
+    <!-- Contenedor de Toasts -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración e inicialización del almacenamiento central en la nube
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bbva-portal-auto-v1';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "demo",
+            authDomain: "demo.firebaseapp.com",
+            projectId: "demo",
+            storageBucket: "demo.appspot.com",
+            messagingSenderId: "123",
+            appId: "123"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let isAuthReady = false;
+
+        async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                isAuthReady = true;
+                iniciarEscuchaNube();
+            } catch (err) {
+                console.log("Modo de almacenamiento local activado.");
+            }
+        }
+
+        // Escucha en tiempo real de actualizaciones
+        function iniciarEscuchaNube() {
+            if (!isAuthReady) return;
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'portalContent', 'mainData');
+            
+            onSnapshot(docRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.data();
+                    if (data.transiciones) window.transicionesDataAuto = data.transiciones;
+                    if (data.ofertas) window.ofertasRompedorasData = data.ofertas;
+                    if (data.objeciones) window.objecionesDataAuto = data.objeciones;
+                    if (data.quiz) window.quizDataAuto = data.quiz;
+                    
+                    window.renderizarTodo();
+                    document.getElementById('cloud-status-badge').className = "bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-400/30";
+                    document.getElementById('cloud-status-badge').innerHTML = `<i class="fa-solid fa-cloud text-[9px]"></i> En vivo`;
+                }
+            }, (error) => {
+                console.log("Error de sincronización nube:", error);
+            });
+        }
+
+        window.guardarCambiosEnNube = async function() {
+            if (!isAuthReady) {
+                window.renderizarTodo();
+                window.mostrarToast("Cambios guardados localmente");
+                return;
+            }
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'portalContent', 'mainData');
+                await setDoc(docRef, {
+                    transiciones: window.transicionesDataAuto,
+                    ofertas: window.ofertasRompedorasData,
+                    objeciones: window.objecionesDataAuto,
+                    quiz: window.quizDataAuto,
+                    actualizadoPor: auth.currentUser?.uid || 'Admin',
+                    fecha: new Date().toISOString()
+                });
+                window.mostrarToast("Contenido actualizado en tiempo real para todos los banqueros");
+            } catch (err) {
+                console.error("Error al publicar:", err);
+                window.renderizarTodo();
+                window.mostrarToast("Guardado en vista previa local", "info");
+            }
+        };
+
+        initAuth();
+    </script>
+
+    <script>
+        /* BASE DE DATOS INICIAL (PREDETERMINADA) */
+        const DEFAULT_TRANSICIONES = [
+            {
+                caso: "Aclaraciones",
+                icono: "fa-file-circle-check",
+                guion: "Ahora que su aclaración ha quedado totalmente registrada y con saldo a favor en su cuenta, permítame comentarle que BBVA también le ofrece tranquilidad al manejar su auto con ajustador garantizado en 30 minutos..."
+            },
+            {
+                caso: "Soporte App",
+                icono: "fa-mobile-screen-button",
+                guion: "Excelente, una vez que su App BBVA y su token han quedado funcionando con total seguridad, aprovecho para mencionarle que desde esta misma aplicación puede rastrear en tiempo real a su ajustador de seguro de auto..."
+            },
+            {
+                caso: "Pago a Promociones",
+                icono: "fa-tags",
+                guion: "Confirmado el abono a sus promociones vigentes, le comparto que en BBVA nos gusta mantener sus finanzas protegidas, por lo que puede vincular el Seguro de su Auto a su cuenta habitual con opciones a 12 Meses Sin Intereses..."
+            },
+            {
+                caso: "Reposición de Tarjeta",
+                icono: "fa-credit-card",
+                guion: "Su nueva tarjeta ya está lista y en camino. Para continuar blindando todo su patrimonio con la misma solidez de BBVA, contamos con la cobertura de Seguro de Auto con reparación en agencias oficiales..."
+            },
+            {
+                caso: "Estatus de Transferencia",
+                icono: "fa-money-bill-transfer",
+                guion: "Su transferencia fue enviada de forma exitosa. Y para que sus traslados diarios sean igual de fluidos y seguros, BBVA le otorga protección de auto con auxilio vial ilimitado en caso de grúa o llanta ponchada..."
+            },
+            {
+                caso: "Localización de Tarjeta",
+                icono: "fa-location-dot",
+                guion: "Hemos rastreado el envío de su plástico y llegará en la fecha indicativa. Así como rastrea su tarjeta, en BBVA Seguro de Auto puede seguir por GPS la llegada exacta de su ajustador directamente en su pantalla..."
+            }
+        ];
+
+        const DEFAULT_OFERTAS = [
+            "1. Garantía de Arribo en 30 Minutos: Si el ajustador tarda más de 30 minutos en llegar al lugar del accidente, te compensamos con un 50% de descuento en tu deducible (cuando aplique).",
+            "2. Rastreo GPS en Tiempo Real: Visualiza en el mapa interactivo de tu App BBVA el trayecto exacto y los minutos estimados de llegada de tu ajustador asignado.",
+            "3. Reparaciones en Agencias Oficiales: Tu vehículo es reparado en talleres y agencias autorizadas de la marca con refacciones 100% originales.",
+            "4. Pago Diferido a 12 Meses Sin Intereses: Protege tu auto hoy mismo sin desembolsos pesados, distribuyendo tu póliza hasta a 12 MSI.",
+            "5. Cero Deducible por Robo Total: Si sufres el robo de tu automóvil, BBVA elimina el pago de deducible bajo la cobertura contratada.",
+            "6. Asistencia Vial Ilimitada: Servicio de grúa privada, paso de corriente, cambio de llanta y envío de gasolina sin costo adicional en cualquier carretera del país."
+        ];
+
+        const DEFAULT_OBJECIONES = [
+            {
+                objecion: "Ya tengo seguro de auto con otra compañía y me vence en unos meses.",
+                empatia: "Entiendo perfectamente, es muy responsable de su parte mantener asegurado su auto.",
+                valor: "La ventaja de BBVA es que podemos dejar programada la emisión hoy congelando la promoción, para que su nueva póliza inicie automáticamente el segundo exacto en que vence la actual, sin vacíos de cobertura.",
+                cierre: "¿Le parece si registramos la fecha exacta de vencimiento para dejar lista su protección?"
+            },
+            {
+                objecion: "Casi no uso el coche, pasa guardado en la cochera.",
+                empatia: "Comprendo, si roda poco parece que no hay riesgo.",
+                valor: "Sin embargo, los robos parciales, inundaciones, caídas de árboles o incendios ocurren estando el auto estacionado en casa. Nuestro Seguro de Auto BBVA lo protege contra todo riesgo estático con facilidades de pago.",
+                cierre: "¿Lo vinculamos a su tarjeta BBVA para dejar protegido el vehículo desde hoy?"
+            },
+            {
+                objecion: "No me interesa.",
+                empatia: "Comprendo perfectamente, cuando no tenemos previsto una contratación es natural no tener interés de momento.",
+                valor: "La razón por la que le comparto este beneficio es porque no es un gasto imprevisto, sino un respaldo para su tranquilidad. Con BBVA su auto queda protegido contra robos o colisiones con garantía de arribo en 30 minutos y reparación en agencia oficial a 12 MSI.",
+                cierre: "¿Le gustaría que le confirme la mensualidad a 12 MSI para su automóvil o prefiere revisar los detalles en su correo?"
+            }
+        ];
+
+        const DEFAULT_QUIZ = [
+            {
+                escenario: "El cliente te dice: 'No me interesa el seguro de auto porque no lo uso casi y nunca he chocado.'",
+                opciones: [
+                    { texto: "Está bien, si choca algún día nos llama para cotizar.", correcta: false, feedback: "Incorrecto. Pierdes la oportunidad de educar al cliente sobre riesgos estáticos." },
+                    { texto: "Entiendo que si rueda poco parezca no necesitarlo. Sin embargo, robos de autopartes, caídas de árboles o inundaciones ocurren estando estacionado. BBVA le da garantía de arribo en 30 min y reparaciones de agencia. ¿Lo vinculamos a sus 12 MSI?", correcta: true, feedback: "¡Excelente! Empatizas, explicas riesgos estáticos (valor) y cierras a 12 MSI." },
+                    { texto: "Si no lo contrata hoy puede tener multas de tránsito obligatorias en carretera.", correcta: false, feedback: "Incorrecto. Tono amenazante que distorsiona la experiencia comercial." }
+                ]
+            }
+        ];
+
+        const cierresDataAuto = {
+            'cierre-directo': {
+                titulo: "Cierre Directo / Presuntivo",
+                descripcion: "Asume que el cliente ya tomó la decisión de proteger su auto y avanza directamente al paso de emisión.",
+                guiones: [
+                    "1. Perfecto, para dejar activo el seguro de su auto hoy mismo, ¿preferiría recibir la póliza por correo o a su App BBVA?",
+                    "2. Excelente, procederé con el registro de las placas de su vehículo. ¿Su tarjeta preferida para vincular los 12 MSI es la de débito o crédito?",
+                    "3. De acuerdo, para su tranquilidad la cobertura arranca desde el primer segundo de hoy. ¿Me confirma si el año de su vehículo es reciente?",
+                    "4. Muy bien, vincularemos la garantía de arribo en 30 minutos a su cuenta habitual. ¿Le envío el folio de confirmación por SMS o correo?"
+                ]
+            },
+            'cierre-alternativa': {
+                titulo: "Doble Alternativa",
+                descripcion: "Ofrece únicamente dos caminos afirmativos para definir modalidad de pago o entrega de la póliza.",
+                guiones: [
+                    "1. Para su mayor comodidad en el pago del seguro, ¿prefiere que lo programemos de forma mensual o diferido a 12 Meses Sin Intereses?",
+                    "2. En caso de una eventualidad con su auto, ¿prefiere recibir la asistencia de grúa mediante la App BBVA o llamada telefónica directa?",
+                    "3. Para la recepción de sus documentos de póliza, ¿prefiere recibirlos en su correo personal o en la sección de documentos de su App?"
+                ]
+            },
+            'cierre-amarrar': {
+                titulo: "Cierre por Amarre",
+                descripcion: "Consigue pequeñas afirmaciones del cliente sobre la importancia de estar protegido en la calle.",
+                guiones: [
+                    "1. Contar con un ajustador que llegue en 30 minutos o te descuente el 50% de deducible da mucha tranquilidad al manejar, ¿verdad que sí?",
+                    "2. En la ciudad nadie está exento de un bache o una llanta ponchada, ¿está de acuerdo en que la asistencia de grúa ilimitada es indispensable?",
+                    "3. Saber que su auto será reparado solo en agencias oficiales con piezas originales cuida el valor de su patrimonio, ¿no es así?"
+                ]
+            }
+        };
+
+        // Estado Global Modificable
+        window.transicionesDataAuto = [...DEFAULT_TRANSICIONES];
+        window.ofertasRompedorasData = [...DEFAULT_OFERTAS];
+        window.objecionesDataAuto = [...DEFAULT_OBJECIONES];
+        window.quizDataAuto = [...DEFAULT_QUIZ];
+
+        let tecnicaCierreActiva = 'cierre-directo';
+        let quizIndex = 0;
+        let quizPuntos = 0;
+
+        window.onload = function() {
+            window.renderizarTodo();
+        };
+
+        window.renderizarTodo = function() {
+            renderizarTransiciones();
+            renderizarOfertas();
+            cambiarTecnicaCierre(tecnicaCierreActiva);
+            renderizarObjeciones();
+            renderizarQuiz();
+        };
+
+        /* FUNCIONES DE COPIADO Y TOAST */
+        function mostrarToast(mensaje, tipo = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-3 rounded-xl shadow-lg border text-xs font-bold transition-all transform translate-y-2 opacity-0 text-white flex items-center gap-2 ${
+                tipo === 'success' ? 'bg-emerald-600 border-emerald-500' : 'bg-bbva-blue border-bbva-lightBlue'
+            }`;
+            toast.innerHTML = `<i class="fa-solid ${tipo === 'success' ? 'fa-circle-check' : 'fa-info-circle'} text-bbva-accent"></i> <span>${mensaje}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 2500);
+        }
+
+        function copiarAlPortapapeles(btn, texto) {
+            const originalText = btn.innerHTML;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = texto;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                const copiado = document.execCommand('copy');
+                if (copiado) {
+                    btn.innerHTML = `<i class="fa-solid fa-check text-green-400"></i> Copiado`;
+                    mostrarToast("Guión copiado al portapapeles");
+                }
+            } catch (err) {
+                mostrarToast("Error al copiar", "info");
+            }
+            document.body.removeChild(tempInput);
+
+            setTimeout(() => { btn.innerHTML = originalText; }, 1500);
+        }
+
+        /* RENDERIZADORES */
+        function renderizarTransiciones() {
+            const cont = document.getElementById('contenedor-transiciones');
+            let html = "";
+            window.transicionesDataAuto.forEach((t, i) => {
+                html += `
+                <div class="bg-white p-5 rounded-2xl border border-bbva-grayBorder shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-search="${t.caso.toLowerCase()} ${t.guion.toLowerCase()}">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-blue-50 text-bbva-blue text-[10px] font-bold px-2 py-0.5 rounded-full uppercase flex items-center gap-1">
+                                <i class="fa-solid ${t.icono || 'fa-comments'}"></i> Caso: ${t.caso}
+                            </span>
+                            <span class="text-xs text-slate-300">#${i+1}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-700 italic leading-relaxed mb-4">"${t.guion}"</p>
+                    </div>
+                    <button onclick="copiarAlPortapapeles(this, '${t.guion.replace(/'/g, "\\'")}')" class="w-full text-xs bg-slate-100 hover:bg-bbva-blue hover:text-white text-slate-600 font-bold py-1.5 rounded-lg transition-all flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Copiar Transición
+                    </button>
+                </div>
+                `;
+            });
+            cont.innerHTML = html;
+        }
+
+        function renderizarOfertas() {
+            const cont = document.getElementById('contenedor-ofertas-rompedoras');
+            let html = "";
+            window.ofertasRompedorasData.forEach((o) => {
+                html += `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3 text-xs" data-search="${o.toLowerCase()}">
+                    <p class="font-semibold text-slate-700 leading-relaxed">${o}</p>
+                    <button onclick="copiarAlPortapapeles(this, '${o.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-bbva-blue p-1 flex-shrink-0" title="Copiar beneficio">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+                `;
+            });
+            cont.innerHTML = html;
+        }
+
+        function cambiarTecnicaCierre(key) {
+            tecnicaCierreActiva = key;
+            const data = cierresDataAuto[key];
+            if (!data) return;
+
+            ['cierre-directo', 'cierre-alternativa', 'cierre-amarrar'].forEach(k => {
+                const btn = document.getElementById(`tab-${k}`);
+                if (k === key) {
+                    btn.className = "p-3.5 rounded-xl border text-left font-bold text-xs flex items-center justify-between transition-all bg-bbva-blue text-white border-bbva-blue shadow-sm";
+                    btn.querySelector('i').className = "fa-solid fa-chevron-right text-xs text-white";
+                } else {
+                    btn.className = "p-3.5 rounded-xl border text-left font-bold text-xs text-slate-700 bg-white border-bbva-grayBorder hover:bg-slate-50 flex items-center justify-between transition-all";
+                    btn.querySelector('i').className = "fa-solid fa-chevron-right text-xs text-slate-400";
+                }
+            });
+
+            const cont = document.getElementById('detalle-tecnica-contenedor');
+            let guionesHtml = "";
+            data.guiones.forEach((g) => {
+                guionesHtml += `
+                <div class="p-3 bg-slate-50 border-l-4 border-bbva-blue rounded-r-xl flex items-center justify-between gap-3 text-xs" data-search="${g.toLowerCase()}">
+                    <p class="font-semibold text-slate-700 italic">${g}</p>
+                    <button onclick="copiarAlPortapapeles(this, '${g.replace(/'/g, "\\'")}')" class="bg-white border border-slate-200 hover:bg-bbva-blue hover:text-white px-2.5 py-1 rounded font-bold text-[10px] text-slate-600 transition-all flex items-center gap-1 flex-shrink-0">
+                        <i class="fa-regular fa-copy"></i> Copiar
+                    </button>
+                </div>
+                `;
+            });
+
+            cont.innerHTML = `
+                <div class="mb-4">
+                    <h4 class="font-bold text-sm text-bbva-navy">${data.titulo}</h4>
+                    <p class="text-xs text-slate-500">${data.descripcion}</p>
+                </div>
+                <div class="space-y-2.5">${guionesHtml}</div>
+            `;
+        }
+
+        function renderizarObjeciones() {
+            const cont = document.getElementById('contenedor-objeciones');
+            let html = "";
+            window.objecionesDataAuto.forEach((item, index) => {
+                html += `
+                <div class="bg-white rounded-2xl border border-bbva-grayBorder overflow-hidden shadow-sm" data-search="${item.objecion.toLowerCase()} ${item.valor.toLowerCase()}">
+                    <div class="bg-slate-100 p-4 border-b border-bbva-grayBorder flex items-center gap-3">
+                        <span class="w-7 h-7 bg-bbva-navy text-white rounded-lg flex items-center justify-center font-bold text-xs flex-shrink-0">O${index + 1}</span>
+                        <h4 class="font-extrabold text-slate-800 text-xs md:text-sm italic">"${item.objecion}"</h4>
+                    </div>
+                    <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <span class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase block w-max mb-1.5">1. Empatizar</span>
+                                <p class="text-slate-600 italic">"${item.empatia}"</p>
+                            </div>
+                            <button onclick="copiarAlPortapapeles(this, '${item.empatia.replace(/'/g, "\\'")}')" class="mt-3 w-full text-[10px] border border-slate-200 hover:bg-slate-100 py-1 rounded font-bold text-slate-500"><i class="fa-regular fa-copy"></i> Copiar</button>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <span class="bg-teal-50 text-teal-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase block w-max mb-1.5">2. Valor BBVA</span>
+                                <p class="text-slate-600 italic">"${item.valor}"</p>
+                            </div>
+                            <button onclick="copiarAlPortapapeles(this, '${item.valor.replace(/'/g, "\\'")}')" class="mt-3 w-full text-[10px] border border-slate-200 hover:bg-slate-100 py-1 rounded font-bold text-slate-500"><i class="fa-regular fa-copy"></i> Copiar</button>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase block w-max mb-1.5">3. Cierre</span>
+                                <p class="text-slate-600 italic">"${item.cierre}"</p>
+                            </div>
+                            <button onclick="copiarAlPortapapeles(this, '${item.cierre.replace(/'/g, "\\'")}')" class="mt-3 w-full text-[10px] border border-slate-200 hover:bg-slate-100 py-1 rounded font-bold text-slate-500"><i class="fa-regular fa-copy"></i> Copiar</button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+            cont.innerHTML = html;
+        }
+
+        /* SIMULADOR */
+        function renderizarQuiz() {
+            const card = document.getElementById('simulador-card');
+            if (quizIndex >= window.quizDataAuto.length) {
+                card.innerHTML = `
+                    <div class="text-center py-6">
+                        <i class="fa-solid fa-award text-5xl text-yellow-400 mb-3 animate-bounce"></i>
+                        <h3 class="text-lg font-bold">¡Simulador Completado!</h3>
+                        <p class="text-xs text-slate-300 mb-4">Puntuación alcanzada: ${quizPuntos} puntos</p>
+                        <button onclick="quizIndex=0;quizPuntos=0;renderizarQuiz();" class="bg-bbva-accent hover:bg-white text-bbva-navy font-bold py-2 px-5 rounded-lg text-xs transition-all">Reiniciar Evaluación</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = window.quizDataAuto[quizIndex];
+            let opcionesHtml = "";
+            q.opciones.forEach((op, idx) => {
+                opcionesHtml += `
+                    <button onclick="evaluarQuiz(${idx})" class="w-full text-left p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/15 transition-all text-xs font-medium flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-white/10 text-white font-bold text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+                        <span>${op.texto}</span>
+                    </button>
+                `;
+            });
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-3 text-xs border-b border-white/10 pb-2">
+                    <span>Pregunta ${quizIndex + 1} de ${window.quizDataAuto.length}</span>
+                    <span class="bg-white/20 px-2.5 py-1 rounded-full font-bold">Puntos: ${quizPuntos}</span>
+                </div>
+                <p class="text-xs md:text-sm font-bold italic mb-4 leading-relaxed">"${q.escenario}"</p>
+                <div class="space-y-2.5">${opcionesHtml}</div>
+                <div id="quiz-feedback" class="mt-4 p-3 rounded-xl text-xs hidden"></div>
+            `;
+        }
+
+        function evaluarQuiz(optIdx) {
+            const q = window.quizDataAuto[quizIndex];
+            const op = q.opciones[optIdx];
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            if (op.correcta) {
+                quizPuntos += 100;
+                fb.className = "mt-4 p-3 rounded-xl text-xs bg-emerald-600/40 border border-emerald-400 text-white";
+                fb.innerHTML = `
+                    <p class="font-bold mb-1"><i class="fa-solid fa-circle-check text-emerald-300"></i> ¡Respuesta Correcta (+100 pts)!</p>
+                    <p class="text-[11px] text-slate-200 mb-3">${op.feedback}</p>
+                    <button onclick="quizIndex++;renderizarQuiz();" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-1 rounded text-[11px]">Siguiente Pregunta</button>
+                `;
+            } else {
+                fb.className = "mt-4 p-3 rounded-xl text-xs bg-rose-600/40 border border-rose-400 text-white";
+                fb.innerHTML = `
+                    <p class="font-bold mb-1"><i class="fa-solid fa-circle-xmark text-rose-300"></i> Respuesta Incorrecta</p>
+                    <p class="text-[11px] text-slate-200 mb-3">${op.feedback}</p>
+                    <button onclick="quizIndex++;renderizarQuiz();" class="bg-slate-600 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-[11px]">Siguiente Pregunta</button>
+                `;
+            }
+        }
+
+        /* LÓGICA MODAL ADMIN Y GUARDADO */
+        function abrirModalAdmin() {
+            document.getElementById('modal-admin').classList.remove('hidden');
+        }
+
+        function cerrarModalAdmin() {
+            document.getElementById('modal-admin').classList.add('hidden');
+        }
+
+        function cambiarTabAdmin(tabId) {
+            ['admin-transicion', 'admin-oferta', 'admin-objecion', 'admin-simulador'].forEach(id => {
+                document.getElementById(`form-${id}`).classList.add('hidden');
+                document.getElementById(`tab-btn-${id}`).className = "px-3 py-2 font-bold text-slate-500 hover:text-bbva-blue";
+            });
+            document.getElementById(`form-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-btn-${tabId}`).className = "px-3 py-2 font-bold border-b-2 border-bbva-blue text-bbva-blue";
+        }
+
+        function guardarNuevaTransicion() {
+            const caso = document.getElementById('add-trans-caso').value.trim();
+            const icono = document.getElementById('add-trans-icono').value.trim() || 'fa-comments';
+            const guion = document.getElementById('add-trans-guion').value.trim();
+
+            if (!caso || !guion) {
+                mostrarToast("Completa los campos obligatorios", "info");
+                return;
+            }
+
+            window.transicionesDataAuto.push({ caso, icono, guion });
+            window.guardarCambiosEnNube();
+            cerrarModalAdmin();
+            document.getElementById('add-trans-caso').value = '';
+            document.getElementById('add-trans-guion').value = '';
+        }
+
+        function guardarNuevaOferta() {
+            const texto = document.getElementById('add-oferta-texto').value.trim();
+            if (!texto) {
+                mostrarToast("Escribe la oferta", "info");
+                return;
+            }
+            window.ofertasRompedorasData.push(texto);
+            window.guardarCambiosEnNube();
+            cerrarModalAdmin();
+            document.getElementById('add-oferta-texto').value = '';
+        }
+
+        function guardarNuevaObjecion() {
+            const objecion = document.getElementById('add-obj-objecion').value.trim();
+            const empatia = document.getElementById('add-obj-empatia').value.trim();
+            const valor = document.getElementById('add-obj-valor').value.trim();
+            const cierre = document.getElementById('add-obj-cierre').value.trim();
+
+            if (!objecion || !empatia || !valor || !cierre) {
+                mostrarToast("Completa todos los campos de la objeción", "info");
+                return;
+            }
+
+            window.objecionesDataAuto.push({ objecion, empatia, valor, cierre });
+            window.guardarCambiosEnNube();
+            cerrarModalAdmin();
+            document.getElementById('add-obj-objecion').value = '';
+            document.getElementById('add-obj-empatia').value = '';
+            document.getElementById('add-obj-valor').value = '';
+            document.getElementById('add-obj-cierre').value = '';
+        }
+
+        function guardarNuevoSimulador() {
+            const escenario = document.getElementById('add-sim-escenario').value.trim();
+            const optA = document.getElementById('add-sim-optA').value.trim();
+            const fbA = document.getElementById('add-sim-fbA').value.trim();
+            const optB = document.getElementById('add-sim-optB').value.trim();
+            const fbB = document.getElementById('add-sim-fbB').value.trim();
+
+            if (!escenario || !optA || !optB) {
+                mostrarToast("Ingresa el escenario y las opciones A y B", "info");
+                return;
+            }
+
+            window.quizDataAuto.push({
+                escenario,
+                opciones: [
+                    { texto: optA, correcta: true, feedback: fbA || "¡Opción correcta!" },
+                    { texto: optB, correcta: false, feedback: fbB || "Respuesta incorrecta." }
+                ]
+            });
+
+            window.guardarCambiosEnNube();
+            cerrarModalAdmin();
+        }
+
+        function restablecerDatosPredeterminados() {
+            window.transicionesDataAuto = [...DEFAULT_TRANSICIONES];
+            window.ofertasRompedorasData = [...DEFAULT_OFERTAS];
+            window.objecionesDataAuto = [...DEFAULT_OBJECIONES];
+            window.quizDataAuto = [...DEFAULT_QUIZ];
+            window.guardarCambiosEnNube();
+            cerrarModalAdmin();
+        }
+
+        /* BÚSQUEDA Y MENÚ MÓVIL */
+        function filtrarContenidoGeneral(keyword) {
+            const term = keyword.trim().toLowerCase();
+            const alertBox = document.getElementById('search-alert');
+            const clearBtn = document.getElementById('clear-search');
+
+            if (term.length === 0) {
+                limpiarBuscador();
+                return;
+            }
+
+            alertBox.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+            document.getElementById('search-term-text').textContent = `"${keyword}"`;
+
+            const searchableElements = document.querySelectorAll('[data-search]');
+            searchableElements.forEach(el => {
+                const text = el.getAttribute('data-search');
+                if (text && text.includes(term)) {
+                    el.style.display = '';
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        }
+
+        function limpiarBuscador() {
+            document.getElementById('global-search').value = "";
+            document.getElementById('clear-search').classList.add('hidden');
+            document.getElementById('search-alert').classList.add('hidden');
+            const searchableElements = document.querySelectorAll('[data-search]');
+            searchableElements.forEach(el => { el.style.display = ''; });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.className = "fa-solid fa-xmark text-2xl";
+            } else {
+                menu.classList.add('hidden');
+                icon.className = "fa-solid fa-bars text-2xl";
+            }
+        }
+    </script>
+</body>
+</html>
